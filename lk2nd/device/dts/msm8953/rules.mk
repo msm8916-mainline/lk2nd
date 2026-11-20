@@ -35,3 +35,4 @@ QCDTBS += \
 	$(LOCAL_DIR)/msm8953-motorola-potter.dtb \
 	$(LOCAL_DIR)/msm8953-mtp.dtb \
 	$(LOCAL_DIR)/sdm450-samsung-r04.dtb \
+	$(LOCAL_DIR)/sda450-samsung-r05.dtb \
