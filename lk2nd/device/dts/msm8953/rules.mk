@@ -10,7 +10,6 @@ ADTBS += \
 	$(LOCAL_DIR)/msm8953-lenovo-kuntao.dtb \
 	$(LOCAL_DIR)/msm8953-meizu-m1871.dtb \
 	$(LOCAL_DIR)/msm8953-motorola-deen.dtb \
-	$(LOCAL_DIR)/msm8953-motorola-sanders.dtb \
 	$(LOCAL_DIR)/msm8953-mtp.dtb \
 	$(LOCAL_DIR)/msm8953-oppo-r9s.dtb \
 	$(LOCAL_DIR)/msm8953-qrd.dtb \
@@ -32,6 +31,7 @@ ADTBS += \
 	$(LOCAL_DIR)/sdm632-qrd-sku4.dtb \
 
 QCDTBS += \
+	$(LOCAL_DIR)/msm8953-motorola-sanders.dtb \
 	$(LOCAL_DIR)/msm8953-motorola-potter.dtb \
 	$(LOCAL_DIR)/msm8953-mtp.dtb \
 	$(LOCAL_DIR)/sdm450-samsung-r04.dtb \
