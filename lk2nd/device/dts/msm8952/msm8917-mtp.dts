@@ -144,4 +144,26 @@
 			};
 		};
 	};
+
+	j2y18lte {
+		model = "Samsung Galaxy J2 Pro 2018 (SM-J250Y)";
+		compatible = "samsung,j2y18lte";
+		lk2nd,match-bootloader = "J250*";
+
+		lk2nd,dtb-files = "msm8917-samsung-j2y18lte";
+
+		gpio-keys {
+			compatible = "gpio-keys";
+
+			volume-up {
+				lk2nd,code = <KEY_VOLUMEUP>;
+				gpios = <&tlmm 127 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			};
+
+			home {
+				lk2nd,code = <KEY_HOME>;
+				gpios = <&tlmm 128 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			};
+		};
+	};
 };
