@@ -39,3 +39,4 @@ DTBS += \
 
 QCDTBS += \
 	$(LOCAL_DIR)/msm8917-mtp.dtb \
+	$(LOCAL_DIR)/sdm439-samsung-a01q.dtb \
