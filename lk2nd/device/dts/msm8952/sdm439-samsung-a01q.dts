@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: BSD-3-Clause
+
+/dts-v1/;
+
+#include <skeleton64.dtsi>
+#include <lk2nd.dtsi>
+
+/ {
+	qcom,msm-id = <QCOM_ID_SDM439 0>;
+	qcom,board-id = <QCOM_BOARD_ID_QRD 0>;
+	/* Bootloader appears to really want to access symbols */
+	__symbols__ {};
+};
+
+&lk2nd {
+	model = "Samsung Galaxy A01 (SM-A015F)";
+	compatible = "samsung,a01q";
+	lk2nd,match-bootloader = "A015F*";
+	lk2nd,dtb-files = "sdm439-samsung-a01q";
+};
