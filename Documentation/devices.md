@@ -55,7 +55,7 @@
 - Samsung Galaxy S4 Mini Value Edition - GT-I9195I
 - Samsung Galaxy Tab 4 10.1 (2015) - SM-T533
 - Samsung Galaxy Tab A 8.0 (2015) - SM-T350, SM-T355, SM-T355Y, SM-T357W
-- Samsung Galaxy Tab A 9.7 (2015) - SM-T550, SM-T555
+- Samsung Galaxy Tab A 9.7 (2015) - SM-T550, SM-T555, SM-P550
 - Samsung Galaxy Tab E 9.6 WiFi (2015) - SM-T560NU
 - Vivo V3-Max /Vivo V3-Max A (2016) - pd1523
 - Vivo Y13L / Y613f / Y913 - PD1304CL, PD1304CF, PD1304CV (use lk1st quirky - see comment in `lk2nd/device/dts/msm8916/msm8916-vivo-cdp-1.dts`)
@@ -88,6 +88,7 @@
 - Lenovo Tab 10 (TB-X103F)
 - Mobvoi TicWatch Pro 2018 (catfish - WF12096)
 - Mobvoi TicWatch Pro 2020 (catfish_ext - WF12106)
+- Mobvoi TicWatch Pro 4G/LTE (catshark - WF11026V)
 - Nokia 6300 4G
 - Nokia 8000 4G
 - Nokia 8110 4G
@@ -226,6 +227,7 @@
 ### lk2nd-msm8994
 - Huawei Nexus 6P - Angler
 - LG G4 - h815
+- Motorola Moto X Pure Edition - clark
 
 ### lk2nd-msm8996
 
