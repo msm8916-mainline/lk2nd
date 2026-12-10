@@ -2,6 +2,7 @@
 
 #include <skeleton64.dtsi>
 #include <lk2nd.dtsi>
+#include <motorola-carrier-channel-ids.dtsi>
 
 / {
 	qcom,msm-id = <QCOM_ID_MSM8937 0x00>;
@@ -83,6 +84,11 @@
 		lk2nd,dtb-files = "msm8937-motorola-montana";
 
 		lk2nd,match-panel;
+
+		unit-info {
+			compatible = "motorola,unit-info";
+		};
+
 		panel {
 			compatible = "motorola,montana-panel", "lk2nd,panel";
 
