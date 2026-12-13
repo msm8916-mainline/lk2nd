@@ -139,6 +139,7 @@
 - Redmi Note 3 Pro (kenzo)
 - Redmi Note 5A (ugglite)
 - Redmi Note 5A Prime (ugg)
+- Samsung Galaxy A01 (SM-A015F) (requires flashing [minimal DTBO](#minimal-dtb-overlay))
 - Samsung Galaxy J3 Emerge (j3popltespr)
 - Samsung Galaxy Tab A 8.0 2019 (gtowifi)
 - Sony Xperia X
