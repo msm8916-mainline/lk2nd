@@ -72,7 +72,7 @@
                 compatible = "samsung,s3ve3g";
                 lk2nd,match-bootloader = "I9301*";
 
-                qcom,msm-id = <0xdd08ff01 0x04 0x20000>;
+                qcom,msm-id = <0xdd08ff01 4 0x20000>;
 
                 lk2nd,dtb-files = "msm8226-samsung-s3ve3g";
 
