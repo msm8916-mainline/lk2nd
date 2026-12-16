@@ -36,6 +36,8 @@ ADTBS += \
 DTBS += \
 	$(LOCAL_DIR)/msm8917-huawei-agassi.dtb \
 	$(LOCAL_DIR)/msm8917-huawei-kobe.dtb \
+	$(LOCAL_DIR)/msm8956-sony-kugo.dtb \
+	$(LOCAL_DIR)/msm8956-sony-suzu.dtb \
 
 QCDTBS += \
 	$(LOCAL_DIR)/msm8917-mtp.dtb \
