@@ -70,6 +70,8 @@ static bool parse_sony_adc(struct lk2nd_panel *p, const char *adc)
 
 	if(adc_num != 0) {
 		p->sony_lcdid_adc = adc_num;
+		p->intf = "";
+
 		return true;
 	} else {
 		return false;
