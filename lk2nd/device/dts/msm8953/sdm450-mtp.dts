@@ -13,6 +13,14 @@
 };
 
 &lk2nd {
+	a20s {
+		model = "Samsung Galaxy A20s";
+		compatible = "samsung,a20s";
+		lk2nd,match-bootloader ="A207F*";
+
+		// lk2nd,dtb-files="sdm450-samsung-a20s";
+	};
+
 	rmx1805 {
 		model = "OPPO Realme 2/C1";
 		compatible = "oppo,rmx1805";
