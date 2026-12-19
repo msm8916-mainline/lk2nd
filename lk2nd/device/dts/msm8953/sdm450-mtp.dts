@@ -4,6 +4,7 @@
 
 #include <skeleton64.dtsi>
 #include <lk2nd.dtsi>
+#include <dt-bindings/lk2nd/regulator.h>
 
 / {
 	qcom,msm-id = <QCOM_ID_SDM450 0>;
@@ -13,6 +14,44 @@
 };
 
 &lk2nd {
+	a20s {
+		model = "Samsung Galaxy A20s";
+		compatible = "samsung,a20s", "qcom,sdm450";
+		lk2nd,match-bootloader = "A207F*";
+
+		lk2nd,dtb-files="sdm450-samsung-a20s";
+
+		lk2nd,match-panel;
+		panel {
+			compatible = "samsung,a20s-panel", "lk2nd,panel";
+
+			qcom,mdss_dsi_ft8006p_tianma_hdp_video {
+				compatible = "samsung,a20s-ft8006p-tianma";
+			};
+
+			qcom,mdss_dsi_ili9881h_hlt_hdp_video {
+				compatible = "samsung,a20s-ili9881h-hlt";
+			};
+
+			qcom,mdss_dsi_ili9881h_inl_hdp_video {
+				compatible = "samsung,a20s-ili9881h-inl";
+			};
+
+			qcom,mdss_dsi_ili9881h_inx_hdp_video {
+				compatible = "samsung,a20s-ili9881h-inx";
+			};
+
+			qcom,mdss_dsi_ili9881h_truly_hdp_video {
+				compatible = "samsung,a20s-ili9881h-truly";
+			};
+		};
+
+		regulator-l11 {
+			compatible = "regulator-ldo";
+			id = <REG_LDO11>;
+		};
+	};
+
 	rmx1805 {
 		model = "OPPO Realme 2/C1";
 		compatible = "oppo,rmx1805";
