@@ -142,8 +142,8 @@
 - Samsung Galaxy A01 (SM-A015F) (requires flashing [minimal DTBO](#minimal-dtb-overlay))
 - Samsung Galaxy J3 Emerge (j3popltespr)
 - Samsung Galaxy Tab A 8.0 2019 (gtowifi)
-- Sony Xperia X
-- Sony Xperia X Compact
+- Sony Xperia X (suzu) (quirky `LK2ND_ADTBS=msm8956-sony-suzu.dtb LK2ND_QCDTBS=`)
+- Sony Xperia X Compact (kugo) (quirky `LK2ND_ADTBS=msm8956-sony-kugo.dtb LK2ND_QCDTBS=`)
 - Wileyfox Swift 2
 - Xiaomi Mi Max (hydrogen)
 - Zebra TC56 (ironman) 

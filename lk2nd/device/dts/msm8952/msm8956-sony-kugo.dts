@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: BSD-3-Clause
+
+#include <skeleton64.dtsi>
+#include <lk2nd.dtsi>
+
+/ {
+	qcom,msm-id = <QCOM_ID_MSM8956 0x10001>;
+	qcom,board-id = <QCOM_BOARD_ID_MTP 0x00>;
+
+	/* Bootloader requires those cpu nodes, or shuts device down */
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu@100 {
+			device_type = "cpu";
+			reg = <0x100>;
+		};
+
+		cpu@101 {
+			device_type = "cpu";
+			reg = <0x101>;
+		};
+
+		cpu@102 {
+			device_type = "cpu";
+			reg = <0x102>;
+		};
+	};
+};
+
+&lk2nd {
+	model = "Sony Xperia X Compact";
+	compatible = "sony,kugo-row", "qcom,msm8956";
+
+	lk2nd,dtb-files = "msm8956-sony-loire-kugo";
+
+	gpio-keys {
+		compatible = "gpio-keys";
+
+		vol-up {
+			lk2nd,code = <KEY_VOLUMEUP>;
+			gpios = <&tlmm 130 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+		};
+
+		vol-down {
+			lk2nd,code = <KEY_VOLUMEDOWN>;
+			gpios = <&tlmm 113 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+		};
+	};
+};

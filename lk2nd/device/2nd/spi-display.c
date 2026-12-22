@@ -21,7 +21,10 @@ static void lk2nd_device2nd_init_spi_display(void)
 	static struct fbcon_config fb;
 	int ret;
 
-	if (strcmp(lk2nd_dev.panel.intf, "spi"))
+	if (!lk2nd_dev.panel.intf)
+		return;
+
+	if(strcmp(lk2nd_dev.panel.intf, "spi"))
 		return;
 
 	if (!lk2nd_dev.panel.initialized) {
