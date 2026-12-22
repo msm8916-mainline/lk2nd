@@ -504,6 +504,15 @@ static void choose_addrs(const struct kernel64_hdr *kptr, uint32_t ramdisk_size,
 	addrs->ramdisk = base + ramdisk_offset;
 	addrs->ramdisk_max_size = LK2ND_BOOT_MEM_SIZE - ramdisk_offset;
 
+#ifdef SAMSUNG_KERNEL64_TAGS_ADDR
+	if (IS_SAMSUNG_RELOC_KERNEL64(kptr)) {
+		tags_offset = SAMSUNG_KERNEL64_TAGS_ADDR - DDR_START;
+		addrs->tags = base + tags_offset;
+		addrs->ramdisk = (void *)(uintptr_t)SAMSUNG_KERNEL64_RAMDISK_ADDR;
+		addrs->ramdisk_max_size = SAMSUNG_KERNEL64_RAMDISK_MAX_SIZE;
+	}
+#endif
+
 	/*
 	 * ARM64 kernels specify the expected text offset in kptr->text_offset.
 	 * However, this is not reliable until Linux 3.17. Check if
@@ -593,6 +602,11 @@ static void lk2nd_boot_label(struct label *label)
 	if (kernel_size > addrs.kernel_max_size) {
 		dprintf(INFO, "Kernel too big: %u > %u\n",
 			kernel_size, addrs.kernel_max_size);
+		return;
+	}
+	if (ramdisk_size > addrs.ramdisk_max_size) {
+		dprintf(INFO, "Initramfs too big: %u > %u\n",
+			ramdisk_size, addrs.ramdisk_max_size);
 		return;
 	}
 	memmove(addrs.kernel, kernel_scratch, kernel_size);

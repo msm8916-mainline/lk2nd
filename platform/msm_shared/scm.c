@@ -1042,12 +1042,13 @@ int scm_halt_pmic_arbiter(void)
  *
  @ kernel_entry	: kernel entry point passed in as link register.
  @ dtb_offset	: dt blob address passed in as w0.
+ @ x1, x2	: passed in x1/x2. Must be 0 unless the kernel expects otherwise.
  @ svc_id	: indicates direction of switch 32->64 or 64->32
  *
  * Assumes all sanity checks have been performed on arguments.
  */
 
-void scm_elexec_call(paddr_t kernel_entry, paddr_t dtb_offset)
+void scm_elexec_call(paddr_t kernel_entry, paddr_t dtb_offset, uint64_t x1, uint64_t x2)
 {
 	uint32_t svc_id = SCM_SVC_MILESTONE_32_64_ID;
 	uint32_t cmd_id = SCM_SVC_MILESTONE_CMD_ID;
@@ -1057,6 +1058,8 @@ void scm_elexec_call(paddr_t kernel_entry, paddr_t dtb_offset)
 	scmcall_arg scm_arg = {0};
 
 	param.el1_x0 = dtb_offset;
+	param.el1_x1 = x1;
+	param.el1_x2 = x2;
 	param.el1_elr = kernel_entry;
 
 	/* Response Buffer = Null as no response expected */

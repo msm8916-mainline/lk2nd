@@ -415,7 +415,7 @@ int scm_halt_pmic_arbiter(void);
 int scm_call_atomic2(uint32_t svc, uint32_t cmd, uint32_t arg1, uint32_t arg2);
 int restore_secure_cfg(uint32_t id);
 
-void scm_elexec_call(paddr_t kernel_entry, paddr_t dtb_offset);
+void scm_elexec_call(paddr_t kernel_entry, paddr_t dtb_offset, uint64_t x1, uint64_t x2);
 int scm_random(uintptr_t * rbuf, uint32_t  r_len);
 uintptr_t get_canary(void);
 /* API to configure XPU violations as fatal */
