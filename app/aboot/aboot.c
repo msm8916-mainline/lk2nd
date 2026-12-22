@@ -156,7 +156,7 @@ struct fastboot_cmd_desc {
 #define DISPLAY_DEFAULT_PREFIX "mdss_mdp"
 #define BOOT_DEV_MAX_LEN  64
 
-#define IS_ARM64(ptr) (ptr->magic_64 == KERNEL64_HDR_MAGIC) ? true : false
+#define IS_ARM64(ptr) ((ptr)->magic_64 == KERNEL64_HDR_MAGIC)
 
 #define ADD_OF(a, b) (UINT_MAX - b > a) ? (a + b) : UINT_MAX
 
