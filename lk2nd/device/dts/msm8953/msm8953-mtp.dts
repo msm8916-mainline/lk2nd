@@ -13,6 +13,8 @@
 			<QCOM_BOARD_ID_MTP 3>,
 			<QCOM_BOARD_ID_MTP 4>,
 			<QCOM_BOARD_ID_MTP 5>;
+	/* iqp4 bootloader really wants to access symbols */
+	__symbols__ {};
 
 	/* required for j7poplte bootloader */ 
 	soc {
@@ -111,6 +113,25 @@
 			home {
 				lk2nd,code = <KEY_HOME>;
 				gpios = <&tlmm 86 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			};
+		};
+	};
+
+	qolsys-iqp4 {
+		/* Bootloader leaves the display off. */
+		model = "Qolsys IQ Panel 4";
+		compatible = "qolsys,iqp4";
+		lk2nd,match-cmdline = "*androidboot.pmi632_exist=true*";
+
+		lk2nd,dtb-files = "msm8953-qolsys-iqp4";
+
+		gpio-keys {
+			compatible = "gpio-keys";
+
+			/* The only button, hold it at boot to enter fastboot */
+			power {
+				lk2nd,code = <KEY_HOME>;
+				gpios = <&pmic_pon GPIO_PMIC_PWRKEY 0>;
 			};
 		};
 	};
