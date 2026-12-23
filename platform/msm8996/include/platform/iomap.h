@@ -687,4 +687,14 @@ unsigned int usb_phy_bcr(void);
 #define ABOOT_FORCE_RAMDISK_ADDR     (DDR_START + 0x2700000)
 #define ABOOT_FORCE_TAGS_ADDR        (DDR_START + 0x2500000)
 #define ABOOT_FORCE_KERNEL64_ADDR    (DDR_START + 0x80000)
+
+/*
+ * Samsung's relocatable kernels have a BSS that extends past
+ * ABOOT_FORCE_TAGS_ADDR and would clear the DTB there. These are the
+ * addresses used by the stock Samsung bootloader.
+ */
+#define SAMSUNG_KERNEL64_TAGS_ADDR    (DDR_START + 0x3200000)
+#define SAMSUNG_KERNEL64_RAMDISK_ADDR (DDR_START + 0x3400000)
+/* The memory at DDR_START + 0x4C00000 is reserved (lk_region) */
+#define SAMSUNG_KERNEL64_RAMDISK_MAX_SIZE 0x1800000
 #endif

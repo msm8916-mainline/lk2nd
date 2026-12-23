@@ -223,6 +223,14 @@ struct kernel64_hdr
     uint32_t res7;
 };
 
+/*
+ * Samsung's relocatable arm64 kernels (CONFIG_RELOCATABLE_KERNEL) expect the
+ * start of DDR in x1 and their offset from it in x2. They are based on Linux
+ * 3.18, but linking them as PIE leaves image_size at 0 in the image.
+ */
+#define IS_SAMSUNG_RELOC_KERNEL64(ptr) \
+	((ptr)->magic_64 == KERNEL64_HDR_MAGIC && !(ptr)->image_size)
+
 enum
 {
 	ERR_NO_BOOT_PTN =1,

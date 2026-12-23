@@ -236,6 +236,7 @@
 - LG V20 - h990
 - OnePlus 3
 - OnePlus 3T
+- Samsung Galaxy Note 7 - SM-N9300 (other Snapdragon models are untested, but will most likely work)
 - Xiaomi Mi 5 - gemini
 - Xiaomi Mi 5s - capricorn
 - Xiaomi Mi 5s Plus - natrium

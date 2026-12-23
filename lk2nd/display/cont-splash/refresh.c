@@ -21,7 +21,28 @@ static void mdp_refresh(void)
 	writel(1, DSI_CMD_MODE_MDP_SW_TRIGGER);
 #endif
 #elif MDP5
+	writel(MDP_INTR_PING_PONG_0_DONE, MDP_INTR_CLEAR);
 	writel(1, MDP_CTL_0_BASE + CTL_START);
+#endif
+}
+
+static void mdp_wait_refresh_done(void)
+{
+#if MDP5
+	static bool timeout;
+	int i;
+
+	for (i = 0; i < 100; i++) {
+		if (readl(MDP_INTR_STATUS) & MDP_INTR_PING_PONG_0_DONE)
+			return;
+		thread_sleep(1);
+	}
+
+	/* Print this only once, since it might cause another refresh */
+	if (!timeout) {
+		timeout = true;
+		dprintf(CRITICAL, "Display refresh timed out\n");
+	}
 #endif
 }
 
@@ -32,6 +53,7 @@ static int mdp_cmd_refresh_loop(void *data)
 		event_wait(&refresh_event);
 		mdp_refresh();
 		thread_sleep(20);
+		mdp_wait_refresh_done();
 	}
 	return 0;
 }
@@ -61,11 +83,11 @@ static void mdp_cmd_refresh_start_thread(struct fbcon_config *fb)
 static void mdp_setup_cmd_refresh(struct fbcon_config *fb)
 {
 	/*
-	 * Qualcomm's display menu calls update_start() for every line that is
-	 * printed which is very slow. Throttle this using a thread that limits
-	 * refreshes to ~50 Hz.
+	 * Qualcomm's display menu and DEBUG_FBCON call update_start() for every
+	 * line that is printed which is very slow. Throttle this using a thread
+	 * that limits refreshes to ~50 Hz and waits until they are done.
 	 */
-	if (IS_ENABLED(FBCON_DISPLAY_MSG))
+	if (IS_ENABLED(FBCON_DISPLAY_MSG) || IS_ENABLED(WITH_DEBUG_FBCON))
 		mdp_cmd_refresh_start_thread(fb);
 	else
 		fb->update_start = mdp_refresh;

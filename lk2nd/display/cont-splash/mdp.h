@@ -17,6 +17,11 @@
 
 #include <platform/iomap.h>
 
+#if MDP5
+#define MDP_INTR_STATUS			(MDP_INTR_CLEAR - 0x4)
+#define MDP_INTR_PING_PONG_0_DONE	BIT(8)
+#endif
+
 #define MDP_X(val)	BITS_SHIFT(val, 15, 0)
 #define MDP_Y(val)	BITS_SHIFT(val, 31, 16)
 
