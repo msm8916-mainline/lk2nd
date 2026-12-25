@@ -21,6 +21,11 @@
 #include "lk_panel_r69431_720p_video.h"
 #include "lk_panel_tc7x_ili9881c_5p0inch_720p_video.h"
 #include "lk_panel_truly_qhd_video.h"
+#include "lk_panel_ili9881c_txd_720p_video.h"
+#include "lk_panel_ili9881c_yj_720p_video.h"
+#include "lk_panel_samsung_7aa6x01_720p_video_hlt.h"
+#include "lk_panel_samsung_7aa6x01_720p_video_hlt_new.h"
+#include "lk_panel_nt35523b_720p_video.h"
 
 int oem_panel_select(const char *panel_name, struct panel_struct *panel,
 		     struct msm_panel_info *pinfo, struct mdss_dsi_phy_ctrl *phy_db);
