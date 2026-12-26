@@ -38,4 +38,47 @@
 			id = <REG_LDO12>;
 		};
 	};
+
+	wingtech-wt86617 {
+		model = "China Mobile A3s (Wingtech WT86617)";
+		compatible = "wingtech,wt86617";
+
+		/*
+		 * Use this node with lk1st:
+		 * make ... LK2ND_BUNDLE_DTB="msm8917-qrd-sku5.dtb" LK2ND_COMPATIBLE="wingtech,wt86617" LK2ND_DISPLAY="wingtech-wt86617"
+		 *
+		 */
+
+		lk2nd,dtb-files = "msm8917-wingtech-wt86617";
+		lk2nd,match-panel;
+
+		panel {
+			compatible = "wingtech,wt86617-panel", "lk2nd,panel";
+
+			qcom,mdss_dsi_ili9881c_txd_720p_video {
+				compatible = "wingtech,wt86617-ili9881c-txd";
+			};
+
+			qcom,mdss_dsi_samsung_7aa6x01_720p_video_hlt {
+				compatible = "wingtech,wt86617-samsung-7aa6x01";
+			};
+
+			qcom,mdss_dsi_ili9881c_yj_720p_video {
+				compatible = "wingtech,wt86617-ili9881c-yj";
+			};
+
+			qcom,mdss_dsi_samsung_7aa6x01_720p_video_hlt_new {
+				compatible = "wingtech,wt86617-samsung-7aa6x01-new";
+			};
+
+			qcom,mdss_dsi_nt35523b_720p_video {
+				compatible = "wingtech,wt86617-nt35523b";
+			};
+		};
+
+		regulator-panel {
+			compatible = "regulator-fixed";
+			gpios = <&tlmm 99 GPIO_ACTIVE_HIGH>;
+		};
+	};
 };

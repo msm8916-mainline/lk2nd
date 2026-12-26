@@ -103,6 +103,7 @@
 - Asus Zenfone 4 Max (x00id) (MSM8937)
 - BQ X5 Plus (Longcheer L9360)
 - Cat S22 Flip (S22FLIP)
+- China Mobile A3s (Wingtech WT86617) (use lk1st quirky - see comment in `lk2nd/device/dts/msm8952/msm8917-qrd-sku5.dts`)
 - Fossil Gen 6 (hoki) (requires flashing [minimal DTBO](#minimal-dtb-overlay))
 - General Mobile GM 5 Plus (shamrock)
 - HMD Global Nokia 4.2 (panther) (requires flashing [minimal DTBO](#minimal-dtb-overlay))
