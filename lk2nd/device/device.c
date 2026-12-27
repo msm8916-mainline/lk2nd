@@ -150,9 +150,11 @@ static void parse_dtb(const void *dtb)
 		lk2nd_dev.model, lk2nd_dev.compatible);
 
 #if DEVICE_TREE
+#if LK2ND_BUNDLE_DTB_OVERRIDE
 	if (!dev_tree_override_match(dtb, node))
 		/* Try again on root node */
 		dev_tree_override_match(dtb, 0);
+#endif
 #endif
 
 	device_init(dtb, node);
