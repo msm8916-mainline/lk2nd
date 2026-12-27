@@ -5493,6 +5493,7 @@ void aboot_init(const struct app_descriptor *app)
 	unsigned reboot_mode = 0;
 	int boot_err_type = 0;
 	int boot_slot = INVALID;
+	bool fastboot_timer;
 
 	/* Initialise wdog to catch early lk crashes */
 #if WDOG_SUPPORT
@@ -5652,7 +5653,8 @@ void aboot_init(const struct app_descriptor *app)
 #endif
 
 normal_boot:
-	if (!boot_into_fastboot)
+	fastboot_timer = LK2ND_FASTBOOT_TIMER && !boot_into_fastboot && !boot_into_recovery;
+	if (!boot_into_fastboot && !fastboot_timer)
 	{
 #if WITH_LK2ND_BOOT
 		if (!boot_into_recovery)
@@ -5744,6 +5746,12 @@ fastboot:
 #endif
 #if FBCON_DISPLAY_MSG || WITH_LK2ND_DEVICE_MENU
 	display_fastboot_menu();
+#if LK2ND_FASTBOOT_TIMER
+#error Fastboot timer is currently incompatible with display menu.
+#endif
+#else
+	if (fastboot_timer)
+		fastboot_timer_run();
 #endif
 }
 

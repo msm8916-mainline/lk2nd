@@ -185,6 +185,23 @@ void fastboot_run_action(void (*action)(void))
 	mutex_release(&fastboot_lock);
 }
 
+static bool timeout_cancelled;
+
+static void fastboot_timer_expired(void)
+{
+	if (timeout_cancelled)
+		return;
+
+	dprintf(INFO, "fastboot: timer expired, resuming boot\n");
+	fastboot_continue();
+}
+
+void fastboot_timer_run(void)
+{
+	thread_sleep(LK2ND_FASTBOOT_TIMER);
+	fastboot_run_action(fastboot_timer_expired);
+}
+
 static bool fastboot_event_wait(event_t *event)
 {
 	/* Keep the lock while downloading data and replying to commands */
@@ -609,6 +626,10 @@ again:
 		r = usb_if.usb_read(buffer, MAX_RSP_SIZE);
 		if (r < 0) break;
 		buffer[r] = 0;
+		if (LK2ND_FASTBOOT_TIMER &&
+		    strncmp((const char *)buffer, "getvar:", sizeof("getvar:") - 1))
+			timeout_cancelled = true;
+
 		dprintf(INFO,"fastboot: %s\n", buffer);
 
 #if CHECK_BAT_VOLTAGE
