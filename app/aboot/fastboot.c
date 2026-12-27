@@ -35,6 +35,7 @@
 #include <target.h>
 #include <kernel/thread.h>
 #include <kernel/event.h>
+#include <kernel/mutex.h>
 #include <dev/udc.h>
 #include "fastboot.h"
 
@@ -171,8 +172,32 @@ static unsigned download_size;
 #define STATE_COMMAND	1
 #define STATE_ONLINE	2
 #define STATE_ERROR	3
+#define STATE_STOPPED	4
 
 static unsigned fastboot_state = STATE_OFFLINE;
+
+static mutex_t fastboot_lock;
+
+void fastboot_run_action(void (*action)(void))
+{
+	mutex_acquire(&fastboot_lock);
+	action();
+	mutex_release(&fastboot_lock);
+}
+
+static bool fastboot_event_wait(event_t *event)
+{
+	/* Keep the lock while downloading data and replying to commands */
+	if (fastboot_state == STATE_COMMAND) {
+		event_wait(event);
+		return true;
+	}
+
+	mutex_release(&fastboot_lock);
+	event_wait(event);
+	mutex_acquire(&fastboot_lock);
+	return fastboot_state != STATE_STOPPED;
+}
 
 static void req_complete(struct udc_request *req, unsigned actual, int status)
 {
@@ -214,7 +239,8 @@ static int usb30_usb_read(void *_buf, unsigned len)
 			dprintf(CRITICAL, "usb_read() queue failed. r = %d\n", r);
 			goto oops;
 		}
-		event_wait(&txn_done);
+		if (!fastboot_event_wait(&txn_done))
+			return -1;
 
 		if (txn_status < 0)
 		{
@@ -319,7 +345,8 @@ static int hsusb_usb_read(void *_buf, unsigned len)
 			dprintf(INFO, "usb_read() queue failed\n");
 			goto oops;
 		}
-		event_wait(&txn_done);
+		if (!fastboot_event_wait(&txn_done))
+			return -1;
 
 		if (txn_status < 0) {
 			dprintf(INFO, "usb_read() transaction failed\n");
@@ -570,7 +597,7 @@ static void fastboot_command_loop(void)
 		ASSERT(0);
 	}
 again:
-	while (fastboot_state != STATE_ERROR) {
+	while (fastboot_state != STATE_ERROR && fastboot_state != STATE_STOPPED) {
 
 		/* Read buffer must be cleared first. If buffer is not cleared,
 		 * the original data in buf trailing the received command is
@@ -643,17 +670,19 @@ again:
 		fastboot_fail("unknown command");
 
 	}
-	fastboot_state = STATE_OFFLINE;
-	dprintf(INFO,"fastboot: oops!\n");
+	if (fastboot_state != STATE_STOPPED) {
+		fastboot_state = STATE_OFFLINE;
+		dprintf(INFO,"fastboot: oops!\n");
+	}
 	free(buffer);
 }
 
 static int fastboot_handler(void *arg)
 {
-	for (;;) {
-		event_wait(&usb_online);
+	mutex_acquire(&fastboot_lock);
+	while (fastboot_state != STATE_STOPPED && fastboot_event_wait(&usb_online))
 		fastboot_command_loop();
-	}
+	mutex_release(&fastboot_lock);
 	return 0;
 }
 
@@ -673,6 +702,8 @@ int fastboot_init(void *base, unsigned size)
 
 	download_base = base;
 	download_max = size;
+
+	mutex_init(&fastboot_lock);
 
 	/* target specific initialization before going into fastboot. */
 	target_fastboot_init();
@@ -781,6 +812,7 @@ void fastboot_stop(void)
 	unsigned state = fastboot_state;
 
 	usb_if.udc_stop();
+	fastboot_state = STATE_STOPPED;
 
 	/* Allow time to swap the USB cable for a UART cable */
 	if (LK2ND_FASTBOOT_DELAY && state == STATE_ONLINE) {

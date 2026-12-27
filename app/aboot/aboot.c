@@ -4655,6 +4655,11 @@ void cmd_flash(const char *arg, void *data, unsigned sz)
 void cmd_continue(const char *arg, void *data, unsigned sz)
 {
 	fastboot_okay("");
+	fastboot_continue();
+}
+
+void fastboot_continue(void)
+{
 	fastboot_stop();
 
 	if (target_is_emmc_boot())

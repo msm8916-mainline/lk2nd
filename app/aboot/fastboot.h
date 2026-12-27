@@ -37,6 +37,10 @@
 
 int fastboot_init(void *xfer_buffer, unsigned max);
 void fastboot_stop(void);
+void fastboot_continue(void);
+
+/* Run an external action under the command mutex. */
+void fastboot_run_action(void (*action)(void));
 
 /* register a command handler
  * - command handlers will be called if their prefix matches
