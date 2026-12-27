@@ -112,6 +112,11 @@ Set the board compatible value.
 
 Use this dtb for lk1st build.
 
+#### `LK2ND_BUNDLE_DTB_OVERRIDE` - Override kernel dtb
+
+Set to 1 to override dtb passed to kernel. Useful to disable if attempting
+to boot downstream Android kernels.
+
 #### `LK2ND_DISPLAY=` - Display panel driver
 
 Set specific panel driver. By default it uses `cont-splash`.
