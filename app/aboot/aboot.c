@@ -2246,13 +2246,19 @@ int boot_linux_from_flash(void)
 	unsigned second_actual = 0;
 	enum boot_type boot_type = 0;
 
+	unsigned int out_len = 0;
+	unsigned int out_avai_len = 0;
+	unsigned char *out_addr = NULL;
+	uint32_t dtb_offset = 0;
+	unsigned char *kernel_start_addr = NULL;
+	unsigned int kernel_size = 0;
+	int rc;
 #if DEVICE_TREE
 	struct dt_table *table = NULL;
 	struct dt_entry dt_entry;
 	unsigned dt_table_offset;
 	uint32_t dt_actual;
 	uint32_t dt_hdr_size = 0;
-	uint32_t dtb_offset = 0;
 	unsigned int dtb_size = 0;
 	unsigned char *best_match_dt_addr = NULL;
 #endif
@@ -2428,6 +2434,35 @@ int boot_linux_from_flash(void)
 		ASSERT(0);
 	}
 
+	out_addr = (unsigned char *)(image_addr + imagesize_actual + page_size);
+	out_avai_len = target_get_max_flash_size() - imagesize_actual - page_size;
+	if (is_gzip_package((unsigned char *)(image_addr + page_size), hdr->kernel_size))
+	{
+		dprintf(INFO, "decompressing kernel image: start\n");
+		rc = decompress((unsigned char *)(image_addr + page_size),
+				hdr->kernel_size, out_addr, out_avai_len,
+				&dtb_offset, &out_len);
+		if (rc)
+		{
+			dprintf(CRITICAL, "decompressing kernel image failed!!!\n");
+			ASSERT(0);
+		}
+
+		dprintf(INFO, "decompressing kernel image: done\n");
+		kernel_start_addr = out_addr;
+		kernel_size = out_len;
+
+		if (check_aboot_addr_range_overlap(hdr->kernel_addr, kernel_size) ||
+			check_ddr_addr_range_bound(hdr->kernel_addr, kernel_size))
+		{
+			dprintf(CRITICAL, "Kernel address is not valid.\n");
+			return -1;
+		}
+	} else {
+		kernel_start_addr = (unsigned char *)(image_addr + page_size);
+		kernel_size = hdr->kernel_size;
+	}
+
 #if DEVICE_TREE
 	if(dt_size != 0) {
 
@@ -2453,14 +2488,6 @@ int boot_linux_from_flash(void)
 			return -1;
 		}
 
-		/* Validate and Read device device tree in the "tags_add */
-		if (check_aboot_addr_range_overlap(hdr->tags_addr, dt_entry.size) ||
-			check_ddr_addr_range_bound(hdr->tags_addr, dt_entry.size))
-		{
-			dprintf(CRITICAL, "Device tree addresses are not valid.\n");
-			return -1;
-		}
-
 		if(dt_entry.offset > (UINT_MAX - dt_entry.size)) {
 			dprintf(CRITICAL, "ERROR: Device tree contents are Invalid\n");
 			return -1;
@@ -2473,7 +2500,35 @@ int boot_linux_from_flash(void)
 		}
 
 		best_match_dt_addr = (unsigned char *)table + dt_entry.offset;
-		dtb_size = dt_entry.size;
+		if (is_gzip_package(best_match_dt_addr, dt_entry.size))
+		{
+			unsigned int compressed_size = 0;
+			out_addr += out_len;
+			out_avai_len -= out_len;
+			dprintf(INFO, "decompressing dtb: start\n");
+			rc = decompress(best_match_dt_addr,
+					dt_entry.size, out_addr, out_avai_len,
+					&compressed_size, &dtb_size);
+			if (rc)
+			{
+				dprintf(CRITICAL, "decompressing dtb failed!!!\n");
+				ASSERT(0);
+			}
+
+			dprintf(INFO, "decompressing dtb: done\n");
+			best_match_dt_addr = out_addr;
+		} else {
+			dtb_size = dt_entry.size;
+		}
+
+		/* Validate and Read device tree in the tags_addr */
+		if (check_aboot_addr_range_overlap(hdr->tags_addr, dtb_size) ||
+			check_ddr_addr_range_bound(hdr->tags_addr, dtb_size))
+		{
+			dprintf(CRITICAL, "Device tree addresses are not valid.\n");
+			return -1;
+		}
+
 		memmove((void *)hdr->tags_addr, (char *)best_match_dt_addr, dtb_size);
 
 	} else {
@@ -2506,7 +2561,7 @@ int boot_linux_from_flash(void)
 #endif
 
 	/* Move kernel and ramdisk to correct address */
-	memmove((void*) hdr->kernel_addr, (char*) (image_addr + page_size), hdr->kernel_size);
+	memmove((void*) hdr->kernel_addr, kernel_start_addr, kernel_size);
 	memmove((void*) hdr->ramdisk_addr, (char*) (image_addr + page_size + kernel_actual), hdr->ramdisk_size);
 
 	if(target_use_signed_kernel() && (!device.is_unlocked))
