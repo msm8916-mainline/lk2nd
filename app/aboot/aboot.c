@@ -1213,6 +1213,10 @@ void boot_linux(void *kernel, unsigned *tags,
 	uint32_t tags_phys = PA((addr_t)tags);
 	struct kernel64_hdr *kptr = ((struct kernel64_hdr*)(PA((addr_t)kernel)));
 
+	/* Acknowledge a pending "boot" or "continue" before stopping USB */
+	fastboot_okay("");
+	fastboot_stop();
+
 	ramdisk = (void *)PA((addr_t)ramdisk);
 
 	if (IS_ARM64(kptr))
@@ -3460,21 +3464,11 @@ void cmd_boot(const char *arg, void *data, unsigned sz)
 	memmove((void*) hdr->ramdisk_addr, ptr + page_size + kernel_actual, hdr->ramdisk_size);
 	memmove((void*) hdr->kernel_addr, (char*) (kernel_start_addr), kernel_size);
 
-	fastboot_okay("");
-	fastboot_stop();
-
-	#ifdef LK2ND_FASTBOOT_DELAY
-	/* This can help with debugging on devices with carkit uart. You need to switch the cable before starting linux to see all the logs */
-	dprintf(INFO, "Waiting %ums before boot\n", LK2ND_FASTBOOT_DELAY);
-	thread_sleep(LK2ND_FASTBOOT_DELAY);
-	#endif
-
 	boot_linux((void*) hdr->kernel_addr, (void*) hdr->tags_addr,
 		   (const char*) hdr->cmdline, board_machtype(),
 		   (void*) hdr->ramdisk_addr, hdr->ramdisk_size,
 		   boot_type);
 
-	/* fastboot already stop, it's no need to show fastboot menu */
 	return;
 boot_failed:
 #if FBCON_DISPLAY_MSG
@@ -4660,8 +4654,14 @@ void cmd_flash(const char *arg, void *data, unsigned sz)
 
 void cmd_continue(const char *arg, void *data, unsigned sz)
 {
-	fastboot_okay("");
-	fastboot_stop();
+	fastboot_continue();
+	fastboot_fail("Could not load boot image");
+}
+
+void fastboot_continue(void)
+{
+	/* Loading the boot image reuses the Fastboot download buffer */
+	fastboot_clear_download();
 
 	if (target_is_emmc_boot())
 	{
@@ -4679,6 +4679,8 @@ void cmd_continue(const char *arg, void *data, unsigned sz)
 	{
 		boot_linux_from_flash();
 	}
+
+	dprintf(CRITICAL, "ERROR: Could not continue boot. Staying in fastboot mode.\n");
 }
 
 void cmd_reboot(const char *arg, void *data, unsigned sz)
@@ -5491,6 +5493,7 @@ void aboot_init(const struct app_descriptor *app)
 	unsigned reboot_mode = 0;
 	int boot_err_type = 0;
 	int boot_slot = INVALID;
+	bool fastboot_timer;
 
 	/* Initialise wdog to catch early lk crashes */
 #if WDOG_SUPPORT
@@ -5650,7 +5653,8 @@ void aboot_init(const struct app_descriptor *app)
 #endif
 
 normal_boot:
-	if (!boot_into_fastboot)
+	fastboot_timer = LK2ND_FASTBOOT_TIMER && !boot_into_fastboot && !boot_into_recovery;
+	if (!boot_into_fastboot && !fastboot_timer)
 	{
 #if WITH_LK2ND_BOOT
 		if (!boot_into_recovery)
@@ -5742,6 +5746,12 @@ fastboot:
 #endif
 #if FBCON_DISPLAY_MSG || WITH_LK2ND_DEVICE_MENU
 	display_fastboot_menu();
+#if LK2ND_FASTBOOT_TIMER
+#error Fastboot timer is currently incompatible with display menu.
+#endif
+#else
+	if (fastboot_timer)
+		fastboot_timer_run();
 #endif
 }
 

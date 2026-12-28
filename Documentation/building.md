@@ -75,7 +75,21 @@ to override the version (i.e. if you want to package lk2nd build), set this vara
 By setting this option to 1 lk2nd will always enter the menu upon boot instead of
 continuing with the usual workflow. This is useful for debugging and development.
 
-#### `LK2ND_FASTBOOT_DELAY=` - Add delay before booting via `fastboot boot` (ms)
+#### `LK2ND_FASTBOOT_TIMER=` - Start Fastboot before proceeding with normal boot
+
+Start Fastboot for the specified amount of milliseconds and continue normal boot
+unless boot is interrupted by sending Fastboot commands. This is meant for
+devices without screen and without any available keys for triggering Fastboot.
+This option is currently incompatible with the lk2nd display menu (although
+support could be added on request).
+
+To stay in Fastboot, send `fastboot oem help` or any other Fastboot command.
+`fastboot getvar` does not cancel the timer because it is often sent
+automatically for device probing.
+
+If booting fails after the timer expires, lk2nd stays in Fastboot.
+
+#### `LK2ND_FASTBOOT_DELAY=` - Add delay before booting via Fastboot (ms)
 
 This can help with debugging on devices with carkit uart.
 You need to switch the cable before starting linux to see all the logs.
