@@ -1213,6 +1213,10 @@ void boot_linux(void *kernel, unsigned *tags,
 	uint32_t tags_phys = PA((addr_t)tags);
 	struct kernel64_hdr *kptr = ((struct kernel64_hdr*)(PA((addr_t)kernel)));
 
+	/* Acknowledge a pending "boot" or "continue" before stopping USB */
+	fastboot_okay("");
+	fastboot_stop();
+
 	ramdisk = (void *)PA((addr_t)ramdisk);
 
 	if (IS_ARM64(kptr))
@@ -3460,15 +3464,11 @@ void cmd_boot(const char *arg, void *data, unsigned sz)
 	memmove((void*) hdr->ramdisk_addr, ptr + page_size + kernel_actual, hdr->ramdisk_size);
 	memmove((void*) hdr->kernel_addr, (char*) (kernel_start_addr), kernel_size);
 
-	fastboot_okay("");
-	fastboot_stop();
-
 	boot_linux((void*) hdr->kernel_addr, (void*) hdr->tags_addr,
 		   (const char*) hdr->cmdline, board_machtype(),
 		   (void*) hdr->ramdisk_addr, hdr->ramdisk_size,
 		   boot_type);
 
-	/* fastboot already stop, it's no need to show fastboot menu */
 	return;
 boot_failed:
 #if FBCON_DISPLAY_MSG
@@ -4654,13 +4654,14 @@ void cmd_flash(const char *arg, void *data, unsigned sz)
 
 void cmd_continue(const char *arg, void *data, unsigned sz)
 {
-	fastboot_okay("");
 	fastboot_continue();
+	fastboot_fail("Could not load boot image");
 }
 
 void fastboot_continue(void)
 {
-	fastboot_stop();
+	/* Loading the boot image reuses the Fastboot download buffer */
+	fastboot_clear_download();
 
 	if (target_is_emmc_boot())
 	{
@@ -4678,6 +4679,8 @@ void fastboot_continue(void)
 	{
 		boot_linux_from_flash();
 	}
+
+	dprintf(CRITICAL, "ERROR: Could not continue boot. Staying in fastboot mode.\n");
 }
 
 void cmd_reboot(const char *arg, void *data, unsigned sz)

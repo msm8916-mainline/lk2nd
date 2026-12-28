@@ -37,6 +37,7 @@
 
 int fastboot_init(void *xfer_buffer, unsigned max);
 void fastboot_stop(void);
+void fastboot_clear_download(void);
 void fastboot_continue(void);
 
 /* Run an external action under the command mutex. */

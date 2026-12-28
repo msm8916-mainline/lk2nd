@@ -174,7 +174,7 @@ static unsigned download_size;
 #define STATE_ERROR	3
 #define STATE_STOPPED	4
 
-static unsigned fastboot_state = STATE_OFFLINE;
+static unsigned fastboot_state = STATE_STOPPED;
 
 static mutex_t fastboot_lock;
 
@@ -791,6 +791,7 @@ int fastboot_init(void *base, unsigned size)
 	{
 		goto fail_alloc_in;
 	}
+	fastboot_state = STATE_OFFLINE;
 	thread_resume(thr);
 
 	usb_if.udc_start();
@@ -811,6 +812,9 @@ void fastboot_stop(void)
 {
 	unsigned state = fastboot_state;
 
+	if (state == STATE_STOPPED)
+		return;
+
 	usb_if.udc_stop();
 	fastboot_state = STATE_STOPPED;
 
@@ -819,4 +823,9 @@ void fastboot_stop(void)
 		dprintf(INFO, "Waiting %ums before boot\n", LK2ND_FASTBOOT_DELAY);
 		thread_sleep(LK2ND_FASTBOOT_DELAY);
 	}
+}
+
+void fastboot_clear_download(void)
+{
+	download_size = 0;
 }
