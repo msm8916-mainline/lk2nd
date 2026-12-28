@@ -169,7 +169,7 @@ static unsigned download_size;
 
 #define STATE_OFFLINE	0
 #define STATE_COMMAND	1
-#define STATE_COMPLETE	2
+#define STATE_ONLINE	2
 #define STATE_ERROR	3
 
 static unsigned fastboot_state = STATE_OFFLINE;
@@ -397,7 +397,7 @@ void fastboot_ack(const char *code, const char *reason)
 		reason = "";
 
 	snprintf((char *)response, LARGE_RSP_SIZE, "%s%s", code, reason);
-	fastboot_state = STATE_COMPLETE;
+	fastboot_state = STATE_ONLINE;
 
 	usb_if.usb_write(response, strlen((const char *)response));
 
@@ -560,6 +560,7 @@ static void fastboot_command_loop(void)
 	boolean is_first_erase_flash = false;
 #endif
 
+	fastboot_state = STATE_ONLINE;
 	dprintf(INFO,"fastboot: processing commands\n");
 
 	uint8_t *buffer = (uint8_t *)memalign(CACHE_LINE, ROUNDUP(4096, CACHE_LINE));
@@ -777,5 +778,13 @@ fail_alloc_in:
 
 void fastboot_stop(void)
 {
+	unsigned state = fastboot_state;
+
 	usb_if.udc_stop();
+
+	/* Allow time to swap the USB cable for a UART cable */
+	if (LK2ND_FASTBOOT_DELAY && state == STATE_ONLINE) {
+		dprintf(INFO, "Waiting %ums before boot\n", LK2ND_FASTBOOT_DELAY);
+		thread_sleep(LK2ND_FASTBOOT_DELAY);
+	}
 }
