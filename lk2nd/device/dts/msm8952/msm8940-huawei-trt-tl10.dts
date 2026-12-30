@@ -20,10 +20,12 @@
 
 		lcdkit_trt_tl10_va_boe_td4100_5p5_720p_video {
 			compatible = "huawei,trt-tl10-boe-td4100-5p5xa";
+			touchscreen-compatible = "syna,rmi4-i2c";
 		};
 
 		lcdkit_trt_tl10_vd_boe_td4100_5p5_720p_video {
 			compatible = "huawei,trt-tl10-boe-td4100-5p5xa";
+			touchscreen-compatible = "syna,rmi4-i2c";
 		};
 	};
 };
