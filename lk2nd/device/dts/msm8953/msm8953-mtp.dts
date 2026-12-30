@@ -114,4 +114,20 @@
 			};
 		};
 	};
+
+        j7popltelte {
+                model = "Samsung J7 Pop";
+                compatible = "samsung,j7poplteusc";
+                lk2nd,match-bootloader = "J727R4*";
+
+                lk2nd,dtb-files = "msm8953-samsung-j7poplteusc";
+
+                gpio-keys {
+                        compatible = "gpio-keys";
+                        home {
+                                lk2nd,code = <KEY_HOME>;
+                                gpios = <&tlmm 86 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+                        };
+                };
+        };
 };
