@@ -98,15 +98,13 @@ int decompress(unsigned char *in_buf, unsigned int in_len,
 
 	/* skip over gzip header */
 	stream->next_in = in_buf + GZIP_HEADER_LEN;
-	stream->avail_in = out_buf_len - GZIP_HEADER_LEN;
+	stream->avail_in = in_len - GZIP_HEADER_LEN;
 	/* skip over asciz filename */
 	if (in_buf[3] & 0x8) {
-		for (i = 0; i < GZIP_FILENAME_LIMIT && *stream->next_in++; i++) {
-			if (stream->avail_in == 0) {
-				dprintf(INFO, "header error\n");
-				goto gunzip_end;
-			}
+		for (i = 0; i < GZIP_FILENAME_LIMIT && stream->avail_in; i++) {
 			--stream->avail_in;
+			if (!*stream->next_in++)
+				break;
 		}
 	}
 
@@ -120,7 +118,7 @@ int decompress(unsigned char *in_buf, unsigned int in_len,
 	/* Z_STREAM_END is "we unpacked it all" */
 	if (rc == Z_STREAM_END) {
 		rc = 0;
-	} else if (rc != Z_OK) {
+	} else {
 		dprintf(INFO, "uncompression error \n");
 		rc = -1;
 	}
