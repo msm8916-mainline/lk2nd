@@ -2039,7 +2039,7 @@ int boot_linux_from_mmc(void)
 		if (rc)
 		{
 			dprintf(CRITICAL, "decompressing kernel image failed!!!\n");
-			ASSERT(0);
+			return -1;
 		}
 
 		dprintf(INFO, "decompressing kernel image: done\n");
@@ -3371,7 +3371,8 @@ void cmd_boot(const char *arg, void *data, unsigned sz)
 		if (ret)
 		{
 			dprintf(CRITICAL, "decompressing image failed!!!\n");
-			ASSERT(0);
+			fastboot_fail("decompressing kernel failed");
+			goto boot_failed;
 		}
 
 		dprintf(INFO, "decompressing kernel image: done\n");
@@ -4679,6 +4680,10 @@ void cmd_continue(const char *arg, void *data, unsigned sz)
 	{
 		boot_linux_from_flash();
 	}
+
+	/* Nothing could be booted and USB is already stopped, so start over. */
+	dprintf(CRITICAL, "ERROR: Could not boot. Rebooting into fastboot mode.\n");
+	reboot_device(FASTBOOT_MODE);
 }
 
 void cmd_reboot(const char *arg, void *data, unsigned sz)
