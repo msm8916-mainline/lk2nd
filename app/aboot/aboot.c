@@ -59,6 +59,7 @@
 #include <boot_verifier.h>
 #include <image_verify.h>
 #include <decompress.h>
+#include <decompress_package.h>
 #include <platform/timer.h>
 #include <sys/types.h>
 #if USE_RPMB_FOR_DEVINFO
@@ -2045,10 +2046,10 @@ int boot_linux_from_mmc(void)
 	}
 #endif
 	/*
-	 * Check if the kernel image is a gzip package. If yes, need to decompress it.
+	 * Check if the kernel image is a gzip or zstd package. If yes, need to decompress it.
 	 * If not, continue booting.
 	 */
-	if (is_gzip_package((unsigned char *)(image_addr + page_size), hdr->kernel_size))
+	if (is_compressed_package((unsigned char *)(image_addr + page_size), hdr->kernel_size))
 	{
 		out_addr = (unsigned char *)(image_addr + imagesize_actual + page_size);
 		out_avai_len = target_get_max_flash_size() - imagesize_actual - page_size;
@@ -2057,7 +2058,7 @@ int boot_linux_from_mmc(void)
 			out_avai_len -= DTBO_IMG_BUF;
 #endif
 		dprintf(INFO, "decompressing kernel image: start\n");
-		rc = decompress((unsigned char *)(image_addr + page_size),
+		rc = decompress_package((unsigned char *)(image_addr + page_size),
 				hdr->kernel_size, out_addr, out_avai_len,
 				&dtb_offset, &out_len);
 		if (rc)
@@ -3379,10 +3380,10 @@ void cmd_boot(const char *arg, void *data, unsigned sz)
 	}
 #endif
 	/*
-	 * Check if the kernel image is a gzip package. If yes, need to decompress it.
+	 * Check if the kernel image is a gzip or zstd package. If yes, need to decompress it.
 	 * If not, continue booting.
 	 */
-	if (is_gzip_package((unsigned char *)(data + page_size), hdr->kernel_size))
+	if (is_compressed_package((unsigned char *)(data + page_size), hdr->kernel_size))
 	{
 		out_addr = (unsigned char *)target_get_scratch_address();
 		out_addr = (unsigned char *)(out_addr + image_actual + page_size);
@@ -3392,7 +3393,7 @@ void cmd_boot(const char *arg, void *data, unsigned sz)
 			out_avai_len -= DTBO_IMG_BUF;
 #endif
 		dprintf(INFO, "decompressing kernel image: start\n");
-		ret = decompress((unsigned char *)(ptr + page_size),
+		ret = decompress_package((unsigned char *)(ptr + page_size),
 				hdr->kernel_size, out_addr, out_avai_len,
 				&dtb_offset, &out_len);
 		if (ret)
