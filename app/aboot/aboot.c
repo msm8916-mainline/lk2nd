@@ -423,6 +423,30 @@ static void update_ker_tags_rdisk_addr(boot_img_hdr *hdr, struct kernel64_hdr *k
 #endif
 }
 
+/*
+ * The load addresses are usually fixed, so a big kernel can reach the DTB or
+ * the ramdisk placed behind it. ARM64 kernels also tell how much memory they
+ * need including the BSS, which they clear early during boot.
+ */
+static bool kernel_overlaps(const boot_img_hdr *hdr, const struct kernel64_hdr *kptr,
+			    unsigned kernel_size)
+{
+	uint64_t end = kernel_size;
+
+	if (kptr->magic_64 == KERNEL64_HDR_MAGIC && kptr->image_size > end)
+		end = MIN(kptr->image_size, UINT_MAX);
+	end += hdr->kernel_addr;
+
+	if ((hdr->tags_addr > hdr->kernel_addr && end > hdr->tags_addr) ||
+	    (hdr->ramdisk_size && hdr->ramdisk_addr > hdr->kernel_addr &&
+	     end > hdr->ramdisk_addr)) {
+		dprintf(CRITICAL, "Kernel too big: 0x%x-0x%llx overlaps DTB (0x%x) or ramdisk (0x%x)\n",
+			hdr->kernel_addr, end, hdr->tags_addr, hdr->ramdisk_addr);
+		return true;
+	}
+	return false;
+}
+
 static void ptentry_to_tag(unsigned **ptr, struct ptentry *ptn)
 {
 	struct atag_ptbl_entry atag_ptn;
@@ -2099,6 +2123,9 @@ int boot_linux_from_mmc(void)
 		return -1;
 	}
 
+	if (kernel_overlaps(hdr, kptr, kernel_size))
+		return -1;
+
 #ifndef DEVICE_TREE
 	(void)patched_kernel_hdr_size;
 	if (check_aboot_addr_range_overlap(hdr->tags_addr, MAX_TAGS_SIZE) ||
@@ -3408,6 +3435,11 @@ void cmd_boot(const char *arg, void *data, unsigned sz)
 		check_ddr_addr_range_bound(hdr->ramdisk_addr, ramdisk_actual))
 	{
 		dprintf(CRITICAL, "kernel/ramdisk addresses are not valid.\n");
+		goto boot_failed;
+	}
+
+	if (kernel_overlaps(hdr, kptr, kernel_size)) {
+		fastboot_fail("kernel too big");
 		goto boot_failed;
 	}
 
