@@ -59,6 +59,7 @@
 #include <boot_verifier.h>
 #include <image_verify.h>
 #include <decompress.h>
+#include <decompress_package.h>
 #include <platform/timer.h>
 #include <sys/types.h>
 #if USE_RPMB_FOR_DEVINFO
@@ -421,6 +422,30 @@ static void update_ker_tags_rdisk_addr(boot_img_hdr *hdr, struct kernel64_hdr *k
 		hdr->kernel_addr += kptr->text_offset;
 	}
 #endif
+}
+
+/*
+ * The load addresses are usually fixed, so a big kernel can reach the DTB or
+ * the ramdisk placed behind it. ARM64 kernels also tell how much memory they
+ * need including the BSS, which they clear early during boot.
+ */
+static bool kernel_overlaps(const boot_img_hdr *hdr, const struct kernel64_hdr *kptr,
+			    unsigned kernel_size)
+{
+	uint64_t end = kernel_size;
+
+	if (kptr->magic_64 == KERNEL64_HDR_MAGIC && kptr->image_size > end)
+		end = MIN(kptr->image_size, UINT_MAX);
+	end += hdr->kernel_addr;
+
+	if ((hdr->tags_addr > hdr->kernel_addr && end > hdr->tags_addr) ||
+	    (hdr->ramdisk_size && hdr->ramdisk_addr > hdr->kernel_addr &&
+	     end > hdr->ramdisk_addr)) {
+		dprintf(CRITICAL, "Kernel too big: 0x%x-0x%llx overlaps DTB (0x%x) or ramdisk (0x%x)\n",
+			hdr->kernel_addr, end, hdr->tags_addr, hdr->ramdisk_addr);
+		return true;
+	}
+	return false;
 }
 
 static void ptentry_to_tag(unsigned **ptr, struct ptentry *ptn)
@@ -2021,10 +2046,10 @@ int boot_linux_from_mmc(void)
 	}
 #endif
 	/*
-	 * Check if the kernel image is a gzip package. If yes, need to decompress it.
+	 * Check if the kernel image is a gzip or zstd package. If yes, need to decompress it.
 	 * If not, continue booting.
 	 */
-	if (is_gzip_package((unsigned char *)(image_addr + page_size), hdr->kernel_size))
+	if (is_compressed_package((unsigned char *)(image_addr + page_size), hdr->kernel_size))
 	{
 		out_addr = (unsigned char *)(image_addr + imagesize_actual + page_size);
 		out_avai_len = target_get_max_flash_size() - imagesize_actual - page_size;
@@ -2033,13 +2058,13 @@ int boot_linux_from_mmc(void)
 			out_avai_len -= DTBO_IMG_BUF;
 #endif
 		dprintf(INFO, "decompressing kernel image: start\n");
-		rc = decompress((unsigned char *)(image_addr + page_size),
+		rc = decompress_package((unsigned char *)(image_addr + page_size),
 				hdr->kernel_size, out_addr, out_avai_len,
 				&dtb_offset, &out_len);
 		if (rc)
 		{
 			dprintf(CRITICAL, "decompressing kernel image failed!!!\n");
-			ASSERT(0);
+			return -1;
 		}
 
 		dprintf(INFO, "decompressing kernel image: done\n");
@@ -2098,6 +2123,9 @@ int boot_linux_from_mmc(void)
 		dprintf(CRITICAL, "kernel/ramdisk addresses are not valid.\n");
 		return -1;
 	}
+
+	if (kernel_overlaps(hdr, kptr, kernel_size))
+		return -1;
 
 #ifndef DEVICE_TREE
 	(void)patched_kernel_hdr_size;
@@ -3352,10 +3380,10 @@ void cmd_boot(const char *arg, void *data, unsigned sz)
 	}
 #endif
 	/*
-	 * Check if the kernel image is a gzip package. If yes, need to decompress it.
+	 * Check if the kernel image is a gzip or zstd package. If yes, need to decompress it.
 	 * If not, continue booting.
 	 */
-	if (is_gzip_package((unsigned char *)(data + page_size), hdr->kernel_size))
+	if (is_compressed_package((unsigned char *)(data + page_size), hdr->kernel_size))
 	{
 		out_addr = (unsigned char *)target_get_scratch_address();
 		out_addr = (unsigned char *)(out_addr + image_actual + page_size);
@@ -3365,13 +3393,14 @@ void cmd_boot(const char *arg, void *data, unsigned sz)
 			out_avai_len -= DTBO_IMG_BUF;
 #endif
 		dprintf(INFO, "decompressing kernel image: start\n");
-		ret = decompress((unsigned char *)(ptr + page_size),
+		ret = decompress_package((unsigned char *)(ptr + page_size),
 				hdr->kernel_size, out_addr, out_avai_len,
 				&dtb_offset, &out_len);
 		if (ret)
 		{
 			dprintf(CRITICAL, "decompressing image failed!!!\n");
-			ASSERT(0);
+			fastboot_fail("decompressing kernel failed");
+			goto boot_failed;
 		}
 
 		dprintf(INFO, "decompressing kernel image: done\n");
@@ -3407,6 +3436,11 @@ void cmd_boot(const char *arg, void *data, unsigned sz)
 		check_ddr_addr_range_bound(hdr->ramdisk_addr, ramdisk_actual))
 	{
 		dprintf(CRITICAL, "kernel/ramdisk addresses are not valid.\n");
+		goto boot_failed;
+	}
+
+	if (kernel_overlaps(hdr, kptr, kernel_size)) {
+		fastboot_fail("kernel too big");
 		goto boot_failed;
 	}
 
@@ -4679,6 +4713,10 @@ void cmd_continue(const char *arg, void *data, unsigned sz)
 	{
 		boot_linux_from_flash();
 	}
+
+	/* Nothing could be booted and USB is already stopped, so start over. */
+	dprintf(CRITICAL, "ERROR: Could not boot. Rebooting into fastboot mode.\n");
+	reboot_device(FASTBOOT_MODE);
 }
 
 void cmd_reboot(const char *arg, void *data, unsigned sz)

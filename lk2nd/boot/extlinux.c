@@ -2,7 +2,7 @@
 /* Copyright (c) 2023 Nikita Travkin <nikita@trvn.ru> */
 
 #include <debug.h>
-#include <decompress.h>
+#include <decompress_package.h>
 #include <lib/fs.h>
 #include <libfdt.h>
 #include <platform.h>
@@ -575,11 +575,11 @@ static void lk2nd_boot_label(struct label *label)
 
 	kernel_size = ((ret >> 4) + 1) << 4;
 
-	if (is_gzip_package(scratch, kernel_size)) {
+	if (is_compressed_package(scratch, kernel_size)) {
 		dprintf(INFO, "Decompressing the kernel...\n");
 		kernel_scratch = scratch + kernel_size;
-		ret = decompress(scratch, kernel_size, kernel_scratch,
-				 scratch_size - kernel_size, NULL, &kernel_size);
+		ret = decompress_package(scratch, kernel_size, kernel_scratch,
+					 scratch_size - kernel_size, NULL, &kernel_size);
 		if (ret) {
 			dprintf(INFO, "Failed to decompress the kernel: %d\n", ret);
 			return;
