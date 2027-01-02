@@ -102,6 +102,12 @@ The default depends on the project configuration:
 Set the maximum amount of memory available for booting (kernel, device tree,
 and initramfs). Default is `0x03200000` (50 MiB).
 
+#### `LK2ND_KERNEL_GZIP=` - Compress lk2nd kernel with gzip
+
+Set to 1 to gzip-compress the lk2nd kernel before packing the Android boot
+image. Required for the Lenovo S60-t with the S60-a S232 aboot, whose Lenovo
+kernel decompressor rejects a raw kernel image. Default is disabled.
+
 ### lk1st specific
 
 #### `LK2ND_COMPATIBLE=` - Board compatible
