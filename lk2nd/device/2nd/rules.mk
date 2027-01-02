@@ -50,6 +50,17 @@ RAMDISK := $(BUILDDIR)/ramdisk.img
 $(RAMDISK):
 	$(NOECHO)printf '\0' > $(RAMDISK)
 
+# Optional gzip-compressed kernel (e.g. for the Lenovo S60-a S232 aboot,
+# whose Lenovo decompressor rejects/hangs on a raw kernel image)
+ifeq ($(LK2ND_KERNEL_GZIP),1)
+OUTKERNEL := $(OUTBINDTB).gz
+$(OUTKERNEL): $(OUTBINDTB)
+	@echo generating gzip-compressed kernel: $@
+	$(NOECHO)gzip -9 -n -c $< > $@
+else
+OUTKERNEL := $(OUTBINDTB)
+endif
+
 # Android boot image
 MKBOOTIMG_BASE ?= $(BASE_ADDR)
 
@@ -57,10 +68,10 @@ ifeq ($(ENABLE_UFS_SUPPORT), 1)
 MKBOOTIMG_PAGESIZE ?= 4096
 endif
 
-$(OUTBOOTIMG): $(OUTBINDTB) $(OUTQCDT) $(RAMDISK)
+$(OUTBOOTIMG): $(OUTKERNEL) $(OUTQCDT) $(RAMDISK)
 	@echo generating Android boot image: $@
 	$(NOECHO)lk2nd/scripts/mkbootimg \
-		--kernel=$< \
+		--kernel=$(OUTKERNEL) \
 		--output=$@ \
 		--cmdline="$(MKBOOTIMG_CMDLINE)" \
 		$(if $(OUTQCDT),--qcdt=$(OUTQCDT)) \
