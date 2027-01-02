@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: BSD-3-Clause
+
+#include <skeleton64.dtsi>
+#include <lk2nd.dtsi>
+
+/ {
+	qcom,msm-id = <QCOM_ID_MSM8916 0>;
+	qcom,board-id = <QCOM_BOARD_ID_MTP 0x51>;
+};
+
+/*
+ * Lenovo S60-t requires the Lenovo S60-a S232 firmware
+ * (S232 SBL1/RPM/TZ/HYP + unlocked S232 aboot) for ARM64 support.
+ * S232 aboot needs a gzip-compressed lk2nd kernel:
+ *   make ... lk2nd-msm8916 LK2ND_KERNEL_GZIP=1
+ */
+
+&lk2nd {
+	model = "Lenovo S60-t";
+	compatible = "lenovo,sisleylt", "lenovo,sisleyl";
+
+	lk2nd,dtb-files = "msm8916-lenovo-sisleylt";
+
+	panel {
+		compatible = "lenovo,s60-panel", "lk2nd,panel";
+
+		qcom,mdss_dsi_otm1284_boe_720p_video {
+			compatible = "lenovo,s60-otm1284-boe";
+		};
+
+		qcom,mdss_dsi_ili9881_yassy_720p_video {
+			compatible = "lenovo,s60-ili9881-yassy";
+		};
+	};
+};

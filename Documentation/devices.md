@@ -25,6 +25,7 @@
 - Lenovo A6000
 - Lenovo A6010
 - Lenovo PHAB Plus - PB1-770M, PB1-770N, PB1-770P
+- Lenovo S60-t - sisleylt (quirky - requires S60-a S232 firmware and `LK2ND_KERNEL_GZIP=1`; see comment in `lk2nd/device/dts/msm8916/msm8916-lenovo-sisleyl.dts`)
 - Lenovo Vibe K5 (Plus) - A6020a40, A6020a40 (HW Code 39), A6020a46, A6020l36
 - LG K10 (m216) - K420
 - LG Leon LTE (c50) - H340, H342, H343, H345, MS345, etc
